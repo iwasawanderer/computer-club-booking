@@ -227,3 +227,18 @@ h1 {
 .booking-table tr:last-child td {
     border-bottom: 0;
 }
+
+.admin-computers {
+    margin-top: 32px;
+}
+
+.booking-table small,
+.admin-computers small {
+    display: block;
+    margin-top: 3px;
+}
+
+.booking-table small {
+    color: #b7c8db;
+    overflow-wrap: anywhere;
+}

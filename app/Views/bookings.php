@@ -26,15 +26,7 @@
                         <td><?= h($booking['label']) ?></td>
                         <td><?= h($booking['zone']) ?></td>
                         <td><?= h($booking['local_start']->format('d.m.Y, H:i')) ?>–<?= h($booking['local_start']->modify('+1 hour')->format('H:i')) ?></td>
-                        <td>
-                            <?php if ($booking['cancelled_at'] !== null): ?>
-                                Отменена
-                            <?php elseif ($booking['finished']): ?>
-                                Завершена
-                            <?php else: ?>
-                                Подтверждена
-                            <?php endif; ?>
-                        </td>
+                        <td><?= h($booking['status']) ?></td>
                         <td>
                             <?php if ($booking['can_cancel']): ?>
                                 <form method="post" action="/bookings/cancel">

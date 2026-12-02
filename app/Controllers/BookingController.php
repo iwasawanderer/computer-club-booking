@@ -82,7 +82,7 @@ final class BookingController
             return;
         }
 
-        if (!$this->bookings->cancelForUser($bookingId, (int) $this->currentUser['id'])) {
+        if (!$this->bookings->cancel($bookingId, (int) $this->currentUser['id'])) {
             http_response_code(404);
             $this->renderMine('Бронь, которую можно отменить, не найдена.');
             return;
@@ -95,14 +95,7 @@ final class BookingController
     private function renderMine(string $error = ''): void
     {
         $records = $this->bookings->listForUser((int) $this->currentUser['id']);
-        $bookings = [];
-        foreach ($records as $record) {
-            $start = $this->schedule->fromDatabase($record['starts_at']);
-            $record['local_start'] = $start;
-            $record['finished'] = $this->schedule->hasEnded($start);
-            $record['can_cancel'] = $record['cancelled_at'] === null && $this->schedule->isFuture($start);
-            $bookings[] = $record;
-        }
+        $bookings = array_map($this->schedule->describe(...), $records);
 
         $notice = $_SESSION['booking_notice'] ?? '';
         unset($_SESSION['booking_notice']);

@@ -25,4 +25,18 @@ final class ComputerRepository
 
         return $zones;
     }
+
+    public function setBookable(int $computerId, bool $isBookable): bool
+    {
+        $statement = $this->database->prepare('UPDATE computers SET is_bookable = ? WHERE id = ?');
+        $statement->execute([(int) $isBookable, $computerId]);
+        if ($statement->rowCount() === 1) {
+            return true;
+        }
+
+        $exists = $this->database->prepare('SELECT 1 FROM computers WHERE id = ?');
+        $exists->execute([$computerId]);
+
+        return (bool) $exists->fetchColumn();
+    }
 }

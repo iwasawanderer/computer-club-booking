@@ -17,7 +17,9 @@ $routes = [
     ],
     '/logout' => ['POST' => [AuthController::class, 'logout']],
     '/account' => ['GET' => [AuthController::class, 'account']],
-    '/admin' => ['GET' => [AuthController::class, 'admin']],
+    '/admin' => ['GET' => [AdminController::class, 'index']],
+    '/admin/bookings/cancel' => ['POST' => [AdminController::class, 'cancelBooking']],
+    '/admin/computers/availability' => ['POST' => [AdminController::class, 'changeComputer']],
     '/booking' => [
         'GET' => [BookingController::class, 'availability'],
         'POST' => [BookingController::class, 'create'],
@@ -53,6 +55,7 @@ require __DIR__ . '/../app/Models/BookingRepository.php';
 require __DIR__ . '/../app/Controllers/HomeController.php';
 require __DIR__ . '/../app/Controllers/AuthController.php';
 require __DIR__ . '/../app/Controllers/BookingController.php';
+require __DIR__ . '/../app/Controllers/AdminController.php';
 
 startSession();
 header('Cache-Control: private, no-store');
@@ -75,10 +78,29 @@ try {
     }
 
     [$controllerClass, $action] = $routes[$path][$method];
+    if ($controllerClass === AdminController::class) {
+        if ($currentUser === null) {
+            redirect('/login');
+        }
+        if ($currentUser['role'] !== 'admin') {
+            http_response_code(403);
+            renderPage('Доступ запрещён', 'notice', $currentUser, [
+                'message' => 'Эта страница доступна администратору клуба.',
+            ]);
+            return;
+        }
+    }
+
     $controller = match ($controllerClass) {
         HomeController::class => new HomeController(new ComputerRepository($database), $currentUser),
         AuthController::class => new AuthController($users, $currentUser),
         BookingController::class => new BookingController(
+            new BookingRepository($database),
+            new ComputerRepository($database),
+            new BookingSchedule(),
+            $currentUser
+        ),
+        AdminController::class => new AdminController(
             new BookingRepository($database),
             new ComputerRepository($database),
             new BookingSchedule(),

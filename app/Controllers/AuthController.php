@@ -81,20 +81,6 @@ final class AuthController
         renderPage('Личный кабинет', 'account', $this->currentUser);
     }
 
-    public function admin(): void
-    {
-        if ($this->currentUser === null) {
-            redirect('/login');
-        }
-        if ($this->currentUser['role'] !== 'admin') {
-            http_response_code(403);
-            renderPage('Доступ запрещён', 'notice', $this->currentUser, ['message' => 'Эта страница доступна администратору клуба.']);
-            return;
-        }
-
-        renderPage('Панель администратора', 'account', $this->currentUser);
-    }
-
     private function form(bool $registration, string $error = '', string $email = '', string $name = ''): void
     {
         renderPage($registration ? 'Регистрация' : 'Вход', 'auth-form', null, compact('registration', 'error', 'email', 'name'));
