@@ -45,7 +45,7 @@ final class BookingSchedule
 
         $value = $date . ' ' . $time;
         $slot = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $value, $this->now->getTimezone());
-        if ($slot === false || $slot->format('Y-m-d H:i') !== $value || $slot <= $this->now) {
+        if ($slot === false || $slot->format('Y-m-d H:i') !== $value || !$this->isFuture($slot)) {
             return null;
         }
 
@@ -65,5 +65,10 @@ final class BookingSchedule
     public function hasEnded(DateTimeImmutable $slot): bool
     {
         return $slot->modify('+1 hour') <= $this->now;
+    }
+
+    public function isFuture(DateTimeImmutable $slot): bool
+    {
+        return $slot > $this->now;
     }
 }

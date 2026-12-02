@@ -54,7 +54,7 @@ final class BookingController
             return;
         }
 
-        $_SESSION['booking_created'] = true;
+        $_SESSION['booking_notice'] = 'Бронь создана.';
         redirect('/bookings');
     }
 
@@ -64,18 +64,49 @@ final class BookingController
             redirect('/login');
         }
 
+        $this->renderMine();
+    }
+
+    public function cancel(): void
+    {
+        if ($this->currentUser === null) {
+            redirect('/login');
+        }
+
+        $bookingId = filter_var($_POST['booking_id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 4294967295],
+        ]);
+        if ($bookingId === false) {
+            http_response_code(422);
+            $this->renderMine('Проверьте номер брони.');
+            return;
+        }
+
+        if (!$this->bookings->cancelForUser($bookingId, (int) $this->currentUser['id'])) {
+            http_response_code(404);
+            $this->renderMine('Бронь, которую можно отменить, не найдена.');
+            return;
+        }
+
+        $_SESSION['booking_notice'] = 'Бронь отменена.';
+        redirect('/bookings');
+    }
+
+    private function renderMine(string $error = ''): void
+    {
         $records = $this->bookings->listForUser((int) $this->currentUser['id']);
         $bookings = [];
         foreach ($records as $record) {
             $start = $this->schedule->fromDatabase($record['starts_at']);
             $record['local_start'] = $start;
             $record['finished'] = $this->schedule->hasEnded($start);
+            $record['can_cancel'] = $record['cancelled_at'] === null && $this->schedule->isFuture($start);
             $bookings[] = $record;
         }
 
-        $created = $_SESSION['booking_created'] ?? false;
-        unset($_SESSION['booking_created']);
-        renderPage('Мои брони', 'bookings', $this->currentUser, compact('bookings', 'created'));
+        $notice = $_SESSION['booking_notice'] ?? '';
+        unset($_SESSION['booking_notice']);
+        renderPage('Мои брони', 'bookings', $this->currentUser, compact('bookings', 'notice', 'error'));
     }
 
     private function renderAvailability(?DateTimeImmutable $slot, string $error = ''): void

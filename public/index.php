@@ -23,6 +23,7 @@ $routes = [
         'POST' => [BookingController::class, 'create'],
     ],
     '/bookings' => ['GET' => [BookingController::class, 'mine']],
+    '/bookings/cancel' => ['POST' => [BookingController::class, 'cancel']],
 ];
 
 if (!isset($routes[$path])) {

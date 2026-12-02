@@ -54,4 +54,15 @@ final class BookingRepository
 
         return $statement->fetchAll();
     }
+
+    public function cancelForUser(int $bookingId, int $userId): bool
+    {
+        $statement = $this->database->prepare(
+            'UPDATE bookings SET cancelled_at = UTC_TIMESTAMP()
+             WHERE id = ? AND user_id = ? AND cancelled_at IS NULL AND starts_at > UTC_TIMESTAMP()'
+        );
+        $statement->execute([$bookingId, $userId]);
+
+        return $statement->rowCount() === 1;
+    }
 }

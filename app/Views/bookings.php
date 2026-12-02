@@ -1,5 +1,8 @@
-<?php if ($data['created']): ?>
-    <p class="status ready" role="status">Бронь создана.</p>
+<?php if ($data['notice'] !== ''): ?>
+    <p class="status ready" role="status"><?= h($data['notice']) ?></p>
+<?php endif; ?>
+<?php if ($data['error'] !== ''): ?>
+    <p class="form-error" role="alert"><?= h($data['error']) ?></p>
 <?php endif; ?>
 
 <?php if ($data['bookings'] === []): ?>
@@ -14,6 +17,7 @@
                     <th scope="col">Зона</th>
                     <th scope="col">Дата и время (МСК)</th>
                     <th scope="col">Статус</th>
+                    <th scope="col">Действия</th>
                 </tr>
             </thead>
             <tbody>
@@ -29,6 +33,16 @@
                                 Завершена
                             <?php else: ?>
                                 Подтверждена
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <?php if ($booking['can_cancel']): ?>
+                                <form method="post" action="/bookings/cancel">
+                                    <input type="hidden" name="csrf" value="<?= h(csrfToken()) ?>">
+                                    <input type="hidden" name="booking_id" value="<?= (int) $booking['id'] ?>">
+                                    <button class="secondary-button" type="submit"
+                                            aria-label="Отменить бронь №<?= (int) $booking['id'] ?>">Отменить</button>
+                                </form>
                             <?php endif; ?>
                         </td>
                     </tr>

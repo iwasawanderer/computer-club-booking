@@ -152,6 +152,16 @@ h1 {
     cursor: pointer;
 }
 
+.secondary-button {
+    padding: 6px 10px;
+    background: transparent;
+    border: 1px solid #526783;
+    border-radius: 6px;
+    color: #b7d9ff;
+    font: inherit;
+    cursor: pointer;
+}
+
 .form-error {
     color: #ffb6ad;
     margin: 0 0 6px;
