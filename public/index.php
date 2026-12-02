@@ -79,14 +79,21 @@ try {
     }
 
     [$controllerClass, $action] = $routes[$path][$method];
-    if ($controllerClass === AdminController::class) {
+    $requiredRole = match ($controllerClass) {
+        AdminController::class => 'admin',
+        BookingController::class => 'customer',
+        default => null,
+    };
+    if ($requiredRole !== null) {
         if ($currentUser === null) {
             redirect('/login');
         }
-        if ($currentUser['role'] !== 'admin') {
+        if ($currentUser['role'] !== $requiredRole) {
             http_response_code(403);
             renderPage('Доступ запрещён', 'notice', $currentUser, [
-                'message' => 'Эта страница доступна администратору клуба.',
+                'message' => $requiredRole === 'admin'
+                    ? 'Эта страница доступна администратору клуба.'
+                    : 'Бронирование доступно посетителям клуба.',
             ]);
             return;
         }

@@ -7,16 +7,12 @@ final class BookingController
         private BookingRepository $bookings,
         private ComputerRepository $computers,
         private BookingSchedule $schedule,
-        private ?array $currentUser
+        private array $currentUser
     ) {
     }
 
     public function availability(): void
     {
-        if ($this->currentUser === null) {
-            redirect('/login');
-        }
-
         $next = $this->schedule->nextSlot();
         $date = $_GET['date'] ?? $next->format('Y-m-d');
         $time = $_GET['time'] ?? $next->format('H:i');
@@ -33,10 +29,6 @@ final class BookingController
 
     public function confirmation(): void
     {
-        if ($this->currentUser === null) {
-            redirect('/login');
-        }
-
         [$slot, $computerId] = $this->readSelection($_GET);
         if ($slot === null || $computerId === false) {
             http_response_code(422);
@@ -64,10 +56,6 @@ final class BookingController
 
     public function create(): void
     {
-        if ($this->currentUser === null) {
-            redirect('/login');
-        }
-
         [$slot, $computerId] = $this->readSelection($_POST);
         if ($slot === null || $computerId === false) {
             http_response_code(422);
@@ -102,19 +90,11 @@ final class BookingController
 
     public function mine(): void
     {
-        if ($this->currentUser === null) {
-            redirect('/login');
-        }
-
         $this->renderMine();
     }
 
     public function cancel(): void
     {
-        if ($this->currentUser === null) {
-            redirect('/login');
-        }
-
         $bookingId = filter_var($_POST['booking_id'] ?? null, FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1, 'max_range' => 4294967295],
         ]);

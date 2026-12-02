@@ -1,3 +1,4 @@
+<?php $isAdmin = ($currentUser['role'] ?? null) === 'admin'; ?>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11,14 +12,18 @@
     <nav class="navigation" aria-label="Основная навигация">
         <a class="brand" href="/">Компьютерный клуб</a>
         <div class="navigation-links">
-            <a href="/booking">Бронирование</a>
+            <?php if (!$isAdmin): ?>
+                <a href="/booking">Бронирование</a>
+            <?php endif; ?>
             <?php if ($currentUser === null): ?>
                 <a href="/login">Войти</a>
                 <a href="/register">Регистрация</a>
             <?php else: ?>
-                <a href="/bookings">Мои брони</a>
+                <?php if (!$isAdmin): ?>
+                    <a href="/bookings">Мои брони</a>
+                <?php endif; ?>
                 <a href="/account">Личный кабинет</a>
-                <?php if ($currentUser['role'] === 'admin'): ?>
+                <?php if ($isAdmin): ?>
                     <a href="/admin">Администрирование</a>
                 <?php endif; ?>
                 <form method="post" action="/logout">
