@@ -70,3 +70,97 @@ h1 {
 .maintenance {
     color: #ffd393;
 }
+
+.site-header {
+    background: #19212d;
+    border-bottom: 1px solid #36465c;
+}
+
+.navigation {
+    max-width: 940px;
+    margin-inline: auto;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+}
+
+.navigation-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+}
+
+.navigation a,
+.nav-button {
+    color: #b7d9ff;
+    text-underline-offset: 3px;
+}
+
+.navigation .brand {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.nav-button {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.account-form,
+.account-details {
+    display: grid;
+    gap: 10px;
+    max-width: 420px;
+    margin: 0;
+    padding: 20px;
+    background: #19212d;
+    border: 1px solid #36465c;
+    border-radius: 12px;
+}
+
+.account-form input {
+    width: 100%;
+    padding: 9px 10px;
+    background: #10141c;
+    border: 1px solid #526783;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+    margin-bottom: 8px;
+}
+
+.primary-button {
+    justify-self: start;
+    padding: 9px 14px;
+    background: #b7d9ff;
+    border: 0;
+    border-radius: 6px;
+    color: #10141c;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.form-error {
+    color: #ffb6ad;
+    margin: 0 0 6px;
+}
+
+.account-details dt {
+    color: #b7c8db;
+    font-size: 0.9rem;
+}
+
+.account-details dd {
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}

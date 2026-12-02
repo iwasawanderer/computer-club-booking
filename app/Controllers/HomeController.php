@@ -7,9 +7,9 @@ final class HomeController
     {
     }
 
-    public function index(): void
+    public function index(?array $currentUser): void
     {
         $zones = $this->computers->listByZone();
-        require __DIR__ . '/../Views/home.php';
+        renderPage('Компьютеры клуба', 'home', $currentUser, ['zones' => $zones]);
     }
 }
