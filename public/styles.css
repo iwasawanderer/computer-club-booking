@@ -38,7 +38,8 @@ h1 {
     padding: 18px 22px;
 }
 
-.zone h2 {
+.zone h2,
+.zone h3 {
     margin: 0 0 10px;
     font-size: 1.25rem;
 }
@@ -94,6 +95,7 @@ h1 {
     gap: 8px 18px;
 }
 
+.page-link,
 .navigation a,
 .nav-button {
     color: #b7d9ff;
@@ -163,4 +165,55 @@ h1 {
 .account-details dd {
     margin: 0 0 8px;
     overflow-wrap: anywhere;
+}
+
+.booking-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px 16px;
+    margin: 20px 0;
+}
+
+.booking-filters label {
+    display: grid;
+    gap: 6px;
+}
+
+.booking-filters input,
+.booking-filters select {
+    padding: 8px 10px;
+    background: #19212d;
+    border: 1px solid #526783;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+}
+
+.slot-heading {
+    font-size: 1.15rem;
+    margin: 24px 0 12px;
+}
+
+.booking-table {
+    overflow-x: auto;
+    background: #19212d;
+    border: 1px solid #36465c;
+    border-radius: 12px;
+}
+
+.booking-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.booking-table th,
+.booking-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #36465c;
+    text-align: left;
+}
+
+.booking-table tr:last-child td {
+    border-bottom: 0;
 }

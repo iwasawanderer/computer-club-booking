@@ -6,12 +6,23 @@ $method = $_SERVER['REQUEST_METHOD'] === 'HEAD' ? 'GET' : $_SERVER['REQUEST_METH
 header('Content-Type: text/html; charset=utf-8');
 
 $routes = [
-    '/' => ['GET' => 'home'],
-    '/register' => ['GET' => 'registrationForm', 'POST' => 'register'],
-    '/login' => ['GET' => 'loginForm', 'POST' => 'login'],
-    '/logout' => ['POST' => 'logout'],
-    '/account' => ['GET' => 'account'],
-    '/admin' => ['GET' => 'admin'],
+    '/' => ['GET' => [HomeController::class, 'index']],
+    '/register' => [
+        'GET' => [AuthController::class, 'registrationForm'],
+        'POST' => [AuthController::class, 'register'],
+    ],
+    '/login' => [
+        'GET' => [AuthController::class, 'loginForm'],
+        'POST' => [AuthController::class, 'login'],
+    ],
+    '/logout' => ['POST' => [AuthController::class, 'logout']],
+    '/account' => ['GET' => [AuthController::class, 'account']],
+    '/admin' => ['GET' => [AuthController::class, 'admin']],
+    '/booking' => [
+        'GET' => [BookingController::class, 'availability'],
+        'POST' => [BookingController::class, 'create'],
+    ],
+    '/bookings' => ['GET' => [BookingController::class, 'mine']],
 ];
 
 if (!isset($routes[$path])) {
@@ -33,11 +44,14 @@ if (!isset($routes[$path][$method])) {
 
 require __DIR__ . '/../app/database.php';
 require __DIR__ . '/../app/auth.php';
+require __DIR__ . '/../app/BookingSchedule.php';
 require __DIR__ . '/../app/Views/renderer.php';
 require __DIR__ . '/../app/Models/ComputerRepository.php';
 require __DIR__ . '/../app/Models/UserRepository.php';
+require __DIR__ . '/../app/Models/BookingRepository.php';
 require __DIR__ . '/../app/Controllers/HomeController.php';
 require __DIR__ . '/../app/Controllers/AuthController.php';
+require __DIR__ . '/../app/Controllers/BookingController.php';
 
 startSession();
 header('Cache-Control: private, no-store');
@@ -55,18 +69,22 @@ try {
     $users = new UserRepository($database);
     $userId = $_SESSION['user_id'] ?? null;
     $currentUser = is_int($userId) ? $users->findById($userId) : null;
-    $action = $routes[$path][$method];
-
-    if ($action === 'home') {
-        (new HomeController(new ComputerRepository($database)))->index($currentUser);
-        return;
-    }
-
     if ($currentUser !== null && in_array($path, ['/login', '/register'], true)) {
         redirect('/account');
     }
 
-    (new AuthController($users, $currentUser))->$action();
+    [$controllerClass, $action] = $routes[$path][$method];
+    $controller = match ($controllerClass) {
+        HomeController::class => new HomeController(new ComputerRepository($database), $currentUser),
+        AuthController::class => new AuthController($users, $currentUser),
+        BookingController::class => new BookingController(
+            new BookingRepository($database),
+            new ComputerRepository($database),
+            new BookingSchedule(),
+            $currentUser
+        ),
+    };
+    $controller->$action();
 } catch (PDOException $error) {
     error_log($error->getMessage());
     http_response_code(503);

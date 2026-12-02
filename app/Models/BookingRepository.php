@@ -1,0 +1,57 @@
+<?php
+declare(strict_types=1);
+
+final class BookingRepository
+{
+    public function __construct(private PDO $database)
+    {
+    }
+
+    public function create(int $userId, int $computerId, string $startsAt): bool
+    {
+        $this->database->beginTransaction();
+
+        try {
+            $computer = $this->database->prepare('SELECT is_bookable FROM computers WHERE id = ? FOR UPDATE');
+            $computer->execute([$computerId]);
+            if ((int) $computer->fetchColumn() !== 1) {
+                $this->database->rollBack();
+                return false;
+            }
+
+            $booking = $this->database->prepare(
+                'INSERT INTO bookings (user_id, computer_id, starts_at)
+                 SELECT ?, ?, ? WHERE ? > UTC_TIMESTAMP()'
+            );
+            $booking->execute([$userId, $computerId, $startsAt, $startsAt]);
+            $created = $booking->rowCount() === 1;
+            $this->database->commit();
+
+            return $created;
+        } catch (Throwable $error) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+            if ($error instanceof PDOException && (int) ($error->errorInfo[1] ?? 0) === 1062) {
+                return false;
+            }
+
+            throw $error;
+        }
+    }
+
+    public function listForUser(int $userId): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT b.id, b.starts_at, b.cancelled_at, c.label, z.name AS zone
+             FROM bookings b
+             INNER JOIN computers c ON c.id = b.computer_id
+             INNER JOIN zones z ON z.id = c.zone_id
+             WHERE b.user_id = ?
+             ORDER BY b.starts_at DESC, b.id DESC'
+        );
+        $statement->execute([$userId]);
+
+        return $statement->fetchAll();
+    }
+}

@@ -11,10 +11,12 @@
     <nav class="navigation" aria-label="Основная навигация">
         <a class="brand" href="/">Компьютерный клуб</a>
         <div class="navigation-links">
+            <a href="/booking">Бронирование</a>
             <?php if ($currentUser === null): ?>
                 <a href="/login">Войти</a>
                 <a href="/register">Регистрация</a>
             <?php else: ?>
+                <a href="/bookings">Мои брони</a>
                 <a href="/account">Личный кабинет</a>
                 <?php if ($currentUser['role'] === 'admin'): ?>
                     <a href="/admin">Администрирование</a>

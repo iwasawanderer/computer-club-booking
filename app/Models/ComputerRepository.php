@@ -7,14 +7,16 @@ final class ComputerRepository
     {
     }
 
-    public function listByZone(): array
+    public function listByZone(?string $startsAt = null): array
     {
-        $rows = $this->database->query(
-            'SELECT z.name AS zone, c.label, c.is_bookable
+        $rows = $this->database->prepare(
+            'SELECT z.name AS zone, c.id, c.label, c.is_bookable, b.id IS NOT NULL AS is_reserved
              FROM computers c
              INNER JOIN zones z ON z.id = c.zone_id
+             LEFT JOIN bookings b ON b.computer_id = c.id AND b.occupied_at = ?
              ORDER BY z.id, c.label'
         );
+        $rows->execute([$startsAt]);
 
         $zones = [];
         foreach ($rows as $computer) {
