@@ -19,36 +19,9 @@
 <?php endif; ?>
 
 <?php if ($data['slot'] !== null): ?>
-    <h2 class="slot-heading"><?= h($data['slot']->format('d.m.Y, H:i')) ?>–<?= h($data['slot']->modify('+1 hour')->format('H:i')) ?></h2>
-    <?php if ($data['zones'] === []): ?>
-        <p>В клубе пока нет компьютеров.</p>
-    <?php else: ?>
-        <div class="zones">
-            <?php foreach ($data['zones'] as $zone => $computers): ?>
-                <section class="zone">
-                    <h3><?= h((string) $zone) ?></h3>
-                    <ul>
-                        <?php foreach ($computers as $computer): ?>
-                            <li>
-                                <strong><?= h($computer['label']) ?></strong>
-                                <?php if (!$computer['is_bookable']): ?>
-                                    <span class="status maintenance">На обслуживании</span>
-                                <?php elseif ($computer['is_reserved']): ?>
-                                    <span class="status maintenance">Занят</span>
-                                <?php else: ?>
-                                    <form method="post" action="/booking">
-                                        <input type="hidden" name="csrf" value="<?= h(csrfToken()) ?>">
-                                        <input type="hidden" name="date" value="<?= h($data['date']) ?>">
-                                        <input type="hidden" name="time" value="<?= h($data['time']) ?>">
-                                        <input type="hidden" name="computer_id" value="<?= (int) $computer['id'] ?>">
-                                        <button class="primary-button" type="submit" aria-label="Забронировать <?= h($computer['label']) ?>">Забронировать</button>
-                                    </form>
-                                <?php endif; ?>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </section>
-            <?php endforeach; ?>
-        </div>
+    <p class="slot-heading"><strong><?= h($data['slot']->format('d.m.Y, H:i')) ?>–<?= h($data['slot']->modify('+1 hour')->format('H:i')) ?></strong></p>
+    <?php if ($data['zones'] !== []): ?>
+        <p class="floor-help">Нажмите на свободный ПК, чтобы забронировать его.</p>
     <?php endif; ?>
+    <?php require __DIR__ . '/floor-plan.php'; ?>
 <?php endif; ?>
