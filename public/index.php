@@ -24,6 +24,7 @@ $routes = [
         'GET' => [BookingController::class, 'availability'],
         'POST' => [BookingController::class, 'create'],
     ],
+    '/booking/confirm' => ['GET' => [BookingController::class, 'confirmation']],
     '/bookings' => ['GET' => [BookingController::class, 'mine']],
     '/bookings/cancel' => ['POST' => [BookingController::class, 'cancel']],
 ];

@@ -38,13 +38,12 @@ if (isset($zones['VIP'])) {
                                 ?>
                                 <li>
                                     <?php if ($canBook): ?>
-                                        <form method="post" action="/booking">
-                                            <input type="hidden" name="csrf" value="<?= h(csrfToken()) ?>">
+                                        <form method="get" action="/booking/confirm">
                                             <input type="hidden" name="date" value="<?= h($data['date']) ?>">
                                             <input type="hidden" name="time" value="<?= h($data['time']) ?>">
                                             <input type="hidden" name="computer_id" value="<?= (int) $computer['id'] ?>">
                                             <button class="seat-cell seat-ready" type="submit"
-                                                    aria-label="Забронировать <?= h($computer['label']) ?>">
+                                                    aria-label="Выбрать <?= h($computer['label']) ?>">
                                     <?php else: ?>
                                         <div class="seat-cell seat-<?= h($status) ?>">
                                     <?php endif; ?>

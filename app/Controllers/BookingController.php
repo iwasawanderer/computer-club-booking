@@ -31,17 +31,44 @@ final class BookingController
         $this->renderAvailability($slot);
     }
 
+    public function confirmation(): void
+    {
+        if ($this->currentUser === null) {
+            redirect('/login');
+        }
+
+        [$slot, $computerId] = $this->readSelection($_GET);
+        if ($slot === null || $computerId === false) {
+            http_response_code(422);
+            $this->renderAvailability($slot, 'Выберите компьютер и будущий час в пределах расписания клуба.');
+            return;
+        }
+
+        $computer = $this->computers->findForSlot($computerId, $this->schedule->toDatabase($slot));
+        if ($computer === null || !$computer['is_bookable'] || $computer['is_reserved']) {
+            $this->renderConflict($slot);
+            return;
+        }
+
+        $date = $slot->format('Y-m-d');
+        $time = $slot->format('H:i');
+        $backUrl = '/booking?' . http_build_query(['date' => $date, 'time' => $time]);
+        renderPage('Подтверждение брони', 'booking-confirmation', $this->currentUser, [
+            'computer' => $computer,
+            'slot' => $slot,
+            'date' => $date,
+            'time' => $time,
+            'backUrl' => $backUrl,
+        ]);
+    }
+
     public function create(): void
     {
         if ($this->currentUser === null) {
             redirect('/login');
         }
 
-        $slot = $this->schedule->parse($_POST['date'] ?? null, $_POST['time'] ?? null);
-        $computerId = filter_var($_POST['computer_id'] ?? null, FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1, 'max_range' => 4294967295],
-        ]);
-
+        [$slot, $computerId] = $this->readSelection($_POST);
         if ($slot === null || $computerId === false) {
             http_response_code(422);
             $this->renderAvailability($slot, 'Выберите компьютер и будущий час в пределах расписания клуба.');
@@ -49,13 +76,28 @@ final class BookingController
         }
 
         if (!$this->bookings->create((int) $this->currentUser['id'], $computerId, $this->schedule->toDatabase($slot))) {
-            http_response_code(409);
-            $this->renderAvailability($slot, 'Место уже занято или недоступно. Выберите другой ПК или час.');
+            $this->renderConflict($slot);
             return;
         }
 
         $_SESSION['booking_notice'] = 'Бронь создана.';
         redirect('/bookings');
+    }
+
+    private function readSelection(array $input): array
+    {
+        $slot = $this->schedule->parse($input['date'] ?? null, $input['time'] ?? null);
+        $computerId = filter_var($input['computer_id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 4294967295],
+        ]);
+
+        return [$slot, $computerId];
+    }
+
+    private function renderConflict(DateTimeImmutable $slot): void
+    {
+        http_response_code(409);
+        $this->renderAvailability($slot, 'Место уже занято или недоступно. Выберите другой ПК или час.');
     }
 
     public function mine(): void

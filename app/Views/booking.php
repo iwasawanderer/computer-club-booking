@@ -21,7 +21,7 @@
 <?php if ($data['slot'] !== null): ?>
     <p class="slot-heading"><strong><?= h($data['slot']->format('d.m.Y, H:i')) ?>–<?= h($data['slot']->modify('+1 hour')->format('H:i')) ?></strong></p>
     <?php if ($data['zones'] !== []): ?>
-        <p class="floor-help">Нажмите на свободный ПК, чтобы забронировать его.</p>
+        <p class="floor-help">Выберите свободный ПК на схеме.</p>
     <?php endif; ?>
     <?php require __DIR__ . '/floor-plan.php'; ?>
 <?php endif; ?>
