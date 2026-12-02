@@ -224,13 +224,14 @@ button.seat-cell:focus-visible {
 }
 
 .floor-plan {
-    min-width: 760px;
-    padding: 14px 14px 0;
+    min-width: 820px;
+    padding: 14px;
 }
 
 .floor-rooms {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: start;
     gap: 12px;
 }
 
@@ -238,24 +239,51 @@ button.seat-cell:focus-visible {
     position: relative;
     min-width: 0;
     min-height: 270px;
-    padding: 14px 14px 20px;
+    padding: 14px 36px 20px 14px;
     border: 2px solid #53677f;
     border-radius: 8px;
     background: #19212d;
+}
+
+.floor-room-vip {
+    min-height: 0;
+    padding: 14px;
+}
+
+.floor-room-vip .floor-row {
+    gap: 6px;
 }
 
 .floor-room:only-child {
     grid-column: 1 / -1;
 }
 
-.floor-room::after {
+.floor-door {
     position: absolute;
-    bottom: -2px;
-    left: calc(50% - 20px);
-    width: 40px;
-    height: 2px;
-    background: #141d29;
+    top: 73%;
+    right: -2px;
+    width: 29px;
+    height: 29px;
+    transform: translateY(-50%);
+    border-right: 2px solid #141d29;
+    color: #b7d9ff;
+}
+
+.floor-door::before,
+.floor-door::after {
+    position: absolute;
+    inset: 0;
     content: "";
+}
+
+.floor-door::before {
+    border-top: 2px solid currentColor;
+}
+
+.floor-door::after {
+    border-left: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    border-bottom-left-radius: 100%;
 }
 
 .floor-room h2 {
@@ -277,31 +305,9 @@ button.seat-cell:focus-visible {
 }
 
 .floor-aisle {
+    height: 26px;
     margin: 7px 0;
-    padding: 5px 0;
     border-block: 1px dashed #455973;
-    text-align: center;
-    color: #b7c8db;
-    font-size: .75rem;
-}
-
-.floor-entry {
-    padding: 13px 0;
-    color: #b7c8db;
-    text-align: center;
-    font-size: .875rem;
-}
-
-.floor-entry::before {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 7px;
-    border-top: 1px solid currentColor;
-    border-left: 1px solid currentColor;
-    transform: rotate(45deg);
-    vertical-align: middle;
-    content: "";
 }
 
 .seat-cell {

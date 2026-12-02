@@ -3,20 +3,27 @@
     <?php return; ?>
 <?php endif; ?>
 
-<?php $allowBooking = isset($data['slot']); ?>
+<?php
+$allowBooking = isset($data['slot']);
+$zones = $data['zones'];
+if (isset($zones['VIP'])) {
+    $zones = ['VIP' => $zones['VIP']] + $zones;
+}
+?>
 <div class="floor-scroll" role="region" aria-label="План помещений клуба" tabindex="0">
     <div class="floor-plan">
         <div class="floor-rooms">
-            <?php foreach ($data['zones'] as $name => $computers): ?>
+            <?php foreach ($zones as $name => $computers): ?>
                 <?php
-                $seatsPerRow = $name === 'VIP' ? count($computers) : intdiv(count($computers) + 1, 2);
+                $isVip = $name === 'VIP';
+                $seatsPerRow = $isVip ? count($computers) : intdiv(count($computers) + 1, 2);
                 $seatRows = array_chunk($computers, $seatsPerRow);
                 ?>
-                <section class="floor-room" aria-label="<?= h((string) $name) ?>">
+                <section class="floor-room<?= $isVip ? ' floor-room-vip' : '' ?>" aria-label="<?= h((string) $name) ?>">
                     <h2><?= h((string) $name) ?></h2>
                     <?php foreach ($seatRows as $rowIndex => $row): ?>
                         <?php if ($rowIndex > 0): ?>
-                            <div class="floor-aisle" aria-hidden="true">Проход</div>
+                            <div class="floor-aisle" aria-hidden="true"></div>
                         <?php endif; ?>
                         <ul class="floor-row" style="--seat-columns: <?= $seatsPerRow ?>">
                             <?php foreach ($row as $computer): ?>
@@ -54,9 +61,11 @@
                             <?php endforeach; ?>
                         </ul>
                     <?php endforeach; ?>
+                    <?php if ($name === 'Стандарт'): ?>
+                        <div class="floor-door" role="img" aria-label="Вход в клуб" title="Вход в клуб"></div>
+                    <?php endif; ?>
                 </section>
             <?php endforeach; ?>
         </div>
-        <div class="floor-entry">Вход в клуб</div>
     </div>
 </div>
